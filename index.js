@@ -1,13 +1,30 @@
 import { GoogleGenAI } from "@google/genai";
+import 'dotenv/config';
+import express from 'express'
+import multer from 'multer'
+import fs from 'fs/promises'
 
-const ai = new GoogleGenAI({});
+const app = express()
+const upload = multer()
+const ai = new GoogleGenAI({apiKey: process.env.GEMINI_API_KEY});
 
-async function main() {
-  const response = await ai.models.generateContent({
-    model: "gemini-2.5-flash",
-    contents: "Explain how AI works in a few words",
-  });
-  console.log(response.text);
+const GEMINI_MODEL = "gemini-2.5-flash"
+
+app.use(express.json())
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log(`Server ready on http://localhost:${PORT}`))
+
+function extractText(resp) {
+  try {
+    const text =
+      resp?.response?.candidates?.[0]?.content?.parts?.[0]?.text ??
+      resp?.candidates?.[0]?.content?.parts?.[0]?.text ??
+      resp?.candidates?.[0]?.content?.text;
+    return text ?? JSON.stringify(resp, null, 2);
+  } catch (err) {
+    console.error("Error extracting text:", err);
+    return JSON.stringify(resp, null, 2);
+  }
 }
 
-await main();
