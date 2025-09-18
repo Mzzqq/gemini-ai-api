@@ -3,6 +3,7 @@ import 'dotenv/config';
 import express from 'express'
 import multer from 'multer'
 import fs from 'fs/promises'
+import { error } from "console";
 
 const app = express()
 const upload = multer()
@@ -28,3 +29,16 @@ function extractText(resp) {
   }
 }
 
+// 1. Generate Text
+app.post("/generate-text", async (req, res) =>{
+    try {
+        const { prompt } = req.body
+        const resp = await ai.models.generateContent({
+            model: GEMINI_MODEL,
+            contents: prompt
+        })
+        res.json({ result: extractText(resp) })
+    } catch (err) {
+        res.status(500).json({ error: err.message})
+    }
+})
